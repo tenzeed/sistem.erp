@@ -107,15 +107,15 @@ async function crud(k){
  $('#main').innerHTML='<div class="card empty">Memuat...</div>';
  const m=M[k],{data,error}=await sb.from(k).select('*').order(m.order||'id',{ascending:!!m.asc}).limit(500);
  if(error)return $('#main').innerHTML=`<div class="card empty">Gagal memuat: ${esc(error.message)}</div>`;
- ROWS=data;list(k);
+ ROWS=data;renderList(k);
 }
 const cell=(c,r)=>{const v=r[c.k];return c.t=='emp'?esc(en(v)):c.f=='rp'?rp(v):c.f=='yn'?(v?'Ya':'Tidak'):c.b?tg(v):esc(v)};
-function list(k){
+function renderList(k){
  const m=M[k],L=ROWS.filter(r=>JSON.stringify(Object.values(r)).toLowerCase().includes(q.toLowerCase()));
- $('#main').innerHTML=`<div class="bar"><input placeholder="Cari..." value="${esc(q)}" oninput="q=this.value;list('${k}');const i=$('.bar input');i.focus();i.setSelectionRange(q.length,q.length)">${m.noAdd?'':`<button onclick="form('${k}')">Tambah</button>`}</div>
- <div class="card">${L.length?`<table><thead><tr>${m.cols.map(c=>`<th>${c.l}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(r=>`<tr>${m.cols.map(c=>`<td data-l="${c.l}">${cell(c,r)}</td>`).join('')}<td class="a">${(m.acts||[]).map((a,i)=>a.w(r)?`<button class="sm ${a.c}" onclick="act('${k}',${r.id},${i})">${a.l}</button>`:'').join('')}<button class="sm o" onclick="form('${k}',${r.id})">Ubah</button>${m.noDel?'':`<button class="sm d" onclick="del('${k}',${r.id})">Hapus</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada data.</div>'}</div>`;
+ $('#main').innerHTML=`<div class="bar"><input placeholder="Cari..." value="${esc(q)}" oninput="q=this.value;renderList('${k}');const i=$('.bar input');i.focus();i.setSelectionRange(q.length,q.length)">${m.noAdd?'':`<button onclick="openForm('${k}')">Tambah</button>`}</div>
+ <div class="card">${L.length?`<table><thead><tr>${m.cols.map(c=>`<th>${c.l}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(r=>`<tr>${m.cols.map(c=>`<td data-l="${c.l}">${cell(c,r)}</td>`).join('')}<td class="a">${(m.acts||[]).map((a,i)=>a.w(r)?`<button class="sm ${a.c}" onclick="act('${k}',${r.id},${i})">${a.l}</button>`:'').join('')}<button class="sm o" onclick="openForm('${k}',${r.id})">Ubah</button>${m.noDel?'':`<button class="sm d" onclick="del('${k}',${r.id})">Hapus</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada data.</div>'}</div>`;
 }
-function form(k,id){
+function openForm(k,id){
  const m=M[k],r=ROWS.find(x=>x.id==id)||{};
  const fs=m.cols.filter(c=>!(c.nf&&!id)&&!(c.nf));
  if(fs.some(c=>c.t=='emp')&&!EMP.length)return alert('Tambahkan data karyawan terlebih dahulu.');
