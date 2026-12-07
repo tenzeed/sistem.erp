@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sentosa ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<style>
+:root{--bg:#f3f4f8;--card:#fff;--tx:#161a29;--mut:#6a7186;--bd:#e3e6ee;--ink:#10131f;--ac:#c0262d;--ok:#0f9d6b;--warn:#c88a0a;--bad:#d03b42}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0f1a;--card:#151a2b;--tx:#e9ecf6;--mut:#99a1ba;--bd:#262d47}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+[hidden]{display:none!important}
+.side{position:fixed;inset:0 auto 0 0;width:232px;background:var(--ink);color:#aab1c8;padding:18px 12px;display:flex;flex-direction:column;gap:2px;z-index:20;transition:transform .2s;overflow:auto}
+.brand{color:#fff;font-size:18px;font-weight:700;padding:4px 12px 16px}.brand i{color:var(--ac);font-style:normal}
+.side a{padding:10px 12px;border-radius:8px;cursor:pointer}.side a:hover{color:#fff}
+.side a.on{background:rgba(255,255,255,.09);color:#fff;box-shadow:inset 3px 0 0 var(--ac)}
+.side .me{margin-top:auto;padding:12px;font-size:13px;border-top:1px solid #262c45}
+.main{margin-left:232px}
+.tb{position:sticky;top:0;z-index:10;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 20px 12px}
+.tb h1{font-size:20px;margin:0;flex:1}.burger{display:none}
+#main{padding:4px 20px 28px;max-width:1100px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}.grid .card{margin:0}
+.num{font-size:30px;font-weight:700;line-height:1.1}.lbl{color:var(--mut);font-size:13px}
+button{font:inherit;background:var(--ac);color:#fff;border:0;border-radius:9px;padding:9px 15px;cursor:pointer;font-weight:500}
+button.o{background:transparent;color:var(--tx);border:1px solid var(--bd)}button.g{background:var(--ok)}button.d{background:var(--bad)}button.sm{padding:5px 10px;font-size:13px;margin-right:4px}
+input,select{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--card);color:var(--tx)}
+:is(input,select,button,a):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.bar{display:flex;gap:8px;margin-bottom:12px}.bar input{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-weight:500;font-size:13px;padding:8px 10px;border-bottom:1px solid var(--bd)}
+td{padding:11px 10px;border-bottom:1px solid var(--bd)}tr:last-child td{border:0}
+.tag{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:500;background:var(--bd);color:var(--tx)}.tag.ok{background:#d6f3e7;color:#0b6e4a}.tag.w{background:#fbefcf;color:#8a5d00}.tag.x{background:#fadadc;color:#a1262c}
+.empty{color:var(--mut);text-align:center;padding:26px}
+#modal{position:fixed;inset:0;background:rgba(8,10,20,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.box{background:var(--card);width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:20px;max-height:92%;overflow:auto}
+.box label{display:block;font-size:13px;color:var(--mut);margin-bottom:11px}.box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}#login .card{width:100%;max-width:380px;padding:26px}#login input{margin:6px 0 12px}
+#tabs{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:15}
+#tabs a{flex:1;text-align:center;padding:12px 2px;font-size:12px;color:var(--mut);cursor:pointer}#tabs a.on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px 0 var(--ac)}
+@media(min-width:861px){#modal{align-items:center}.box{border-radius:18px}}
+@media(max-width:860px){.side{transform:translateX(-100%)}.side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}.main{margin-left:0;padding-bottom:72px}#tabs{display:flex}.burger{display:block}.tb,#main{padding-left:14px;padding-right:14px}}
+@media(max-width:640px){thead{display:none}table,tbody,tr,td{display:block}tr{border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;padding:6px 10px}td{display:flex;justify-content:space-between;gap:12px;border:0;padding:6px 0;text-align:right}td::before{content:attr(data-l);color:var(--mut);text-align:left}td.a{justify-content:flex-end}td.a::before{display:none}}
+@media print{.side,.tb,#tabs,#main{display:none!important}#modal{position:static;background:none}.box{max-width:none;border-radius:0}.row{display:none}}
+</style></head><body>
+<div id="login" hidden><div class="card"><div class="brand" style="padding:0 0 4px;color:var(--tx)">Sentosa <i>ERP</i></div><div class="lbl" style="margin-bottom:14px">Masuk untuk melanjutkan</div>
+<input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Kata sandi (min. 6 karakter)" autocomplete="current-password">
+<div class="bar" style="margin:0"><button style="flex:1" onclick="auth('in')">Masuk</button><button class="o" style="flex:1" onclick="auth('up')">Daftar</button></div><p id="lm" class="lbl"></p></div></div>
+<div id="app" hidden><aside class="side" id="side"></aside><div class="main"><header class="tb"><button class="o burger" onclick="$('#side').classList.toggle('open')">Menu</button><h1 id="ttl"></h1></header><main id="main"></main></div><nav id="tabs"></nav></div>
+<div id="modal" hidden></div>
+<script>
+const C=window.CFG||{};
+if(!C.url||C.url.includes('ISI_')){document.body.innerHTML='<p style="padding:24px;font-family:sans-serif">Isi <b>config.js</b> dengan URL dan anon key Supabase Anda (lihat PANDUAN.md).</p>';throw 0}
+const sb=supabase.createClient(C.url,C.key);
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID'),today=()=>new Date().toISOString().slice(0,10);
+let me=null,EMP=[],ROWS=[],q='';
+const tg=v=>v?`<span class="tag ${({Disetujui:'ok',Diterima:'ok',Tetap:'ok',Menunggu:'w',Wawancara:'w',Kontrak:'w',Ditolak:'x'})[v]||''}">${esc(v)}</span>`:'';
+const empC={k:'employee_id',l:'Karyawan',t:'emp',req:1},HR=['admin','hr'],FN=['admin','finance'];
+const AP=[{l:'Setujui',set:{status:'Disetujui'},c:'g',w:r=>r.status=='Menunggu'},{l:'Tolak',set:{status:'Ditolak'},c:'d',w:r=>r.status=='Menunggu'}];
+const stC={k:'status',l:'Status',b:1,nf:1};
+const M={
+ employees:{t:'Karyawan',roles:HR,order:'nama',asc:1,cols:[{k:'nik',l:'NIK',req:1},{k:'nama',l:'Nama',req:1},{k:'jabatan',l:'Jabatan'},{k:'dept',l:'Departemen',req:1},{k:'status',l:'Status',b:1,o:['Tetap','Kontrak','Magang']},{k:'gaji',l:'Gaji pokok',t:'number',f:'rp'},{k:'masuk',l:'Tanggal masuk',t:'date'}]},
+ attendance:{t:'Absensi',roles:HR,order:'tgl',cols:[empC,{k:'tgl',l:'Tanggal',t:'date',req:1,def:1},{k:'jam_masuk',l:'Masuk',t:'time'},{k:'jam_pulang',l:'Pulang',t:'time'}]},
+ leave_requests:{t:'Cuti',roles:HR,acts:AP,cols:[empC,{k:'jenis',l:'Jenis',o:['Cuti Tahunan','Sakit','Izin']},{k:'dari',l:'Dari',t:'date',req:1},{k:'sampai',l:'Sampai',t:'date',req:1},{k:'alasan',l:'Alasan'},stC]},
+ applicants:{t:'Rekrutmen',roles:HR,acts:[{l:'Wawancara',set:{tahap:'Wawancara'},c:'g',w:r=>r.tahap=='Melamar'},{l:'Terima',set:{tahap:'Diterima'},c:'g',w:r=>r.tahap=='Wawancara'},{l:'Tolak',set:{tahap:'Ditolak'},c:'d',w:r=>['Melamar','Wawancara'].includes(r.tahap)}],cols:[{k:'nama',l:'Nama',req:1},{k:'posisi',l:'Posisi',req:1},{k:'kontak',l:'Kontak'},{k:'tahap',l:'Tahap',b:1,nf:1}]},
+ overtime:{t:'Lembur',roles:HR,acts:AP,cols:[empC,{k:'tgl',l:'Tanggal',t:'date',req:1,def:1},{k:'jam',l:'Jam',t:'number',req:1},{k:'ket',l:'Keterangan'},stC]},
+ loans:{t:'Kasbon',roles:HR,acts:AP,cols:[empC,{k:'jumlah',l:'Jumlah',t:'number',f:'rp',req:1},{k:'cicilan',l:'Cicilan (bulan)',t:'number',req:1},{k:'mulai',l:'Mulai potong',t:'month',req:1},{k:'ket',l:'Keperluan'},stC]},
+ accounts:{t:'Akun (COA)',roles:FN,order:'kode',asc:1,cols:[{k:'kode',l:'Kode',req:1},{k:'nama',l:'Nama akun',req:1},{k:'tipe',l:'Tipe',o:['Aset','Kewajiban','Ekuitas','Pendapatan','HPP','Beban']},{k:'kas',l:'Kas/bank?',o:[['true','Ya'],['false','Tidak']],f:'yn'}]},
+ profiles:{t:'Pengguna',roles:['admin'],noAdd:1,noDel:1,order:'nama',asc:1,cols:[{k:'nama',l:'Nama',req:1},{k:'role',l:'Peran',b:1,o:[['admin','admin'],['hr','hr'],['finance','finance'],['staff','staff (tanpa akses)']]}]}
+};
+const can=k=>k=='dash'||M[k].roles.includes(me.role);
+const ORDER=['dash','employees','attendance','leave_requests','overtime','loans','payroll','applicants','accounts','journals','ledger','finrep','profiles'];
+const keys=()=>ORDER.filter(k=>M[k]&&can(k));
+async function auth(m){
+ const e=$('#em').value.trim(),p=$('#pw').value;$('#lm').textContent='Memproses...';
+ const r=m=='in'?await sb.auth.signInWithPassword({email:e,password:p}):await sb.auth.signUp({email:e,password:p});
+ if(r.error)return $('#lm').textContent=r.error.message;
+ if(m=='up'&&!r.data.session)return $('#lm').textContent='Pendaftaran berhasil. Cek email untuk konfirmasi, lalu masuk.';
+ boot();
+}
+async function logout(){await sb.auth.signOut();location.reload()}
+async function boot(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){$('#login').hidden=false;$('#app').hidden=true;return}
+ const {data}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
+ me={...(data||{role:'staff',nama:'?'}),email:session.user.email};
+ $('#login').hidden=true;$('#app').hidden=false;await loadEmp();draw();
+}
+async function loadEmp(){if(HR.includes(me.role)){const {data}=await sb.from('employees').select('id,nama').order('nama');EMP=data||[]}}
+const en=id=>(EMP.find(e=>e.id==id)||{}).nama||'-';
+function go(k){location.hash='#'+k;$('#side').classList.remove('open')}
+window.onhashchange=()=>me&&draw();
+function draw(){
+ const k=location.hash.slice(1),cur=keys().includes(k)?k:'dash',K=keys();q='';
+ $('#side').innerHTML=`<div class="brand">Sentosa <i>ERP</i></div>`+K.map(x=>`<a class="${x==cur?'on':''}" onclick="go('${x}')">${x=='dash'?'Dasbor':M[x].t}</a>`).join('')+`<div class="me">${esc(me.nama)}<br><span class="lbl">${esc(me.role)}</span><br><a onclick="logout()" style="padding:6px 0">Keluar</a></div>`;
+ $('#tabs').innerHTML=K.slice(0,4).map(x=>`<a class="${x==cur?'on':''}" onclick="go('${x}')">${x=='dash'?'Dasbor':M[x].t}</a>`).join('')+`<a onclick="$('#side').classList.toggle('open')">Menu</a>`;
+ $('#ttl').textContent=cur=='dash'?'Dasbor':M[cur].t;
+ cur=='dash'?dash():M[cur].custom?M[cur].custom():crud(cur);
+}
+async function dash(){
+ if(!HR.includes(me.role)&&me.role!='admin')return $('#main').innerHTML=`<div class="card empty">${me.role=='staff'?'Akun Anda belum diberi akses. Hubungi admin untuk mengatur peran Anda.':'Selamat datang. Buka menu di samping untuk mulai.'}</div>`;
+ const c=async(t,f)=>{let x=sb.from(t).select('*',{count:'exact',head:true});if(f)x=f(x);return (await x).count??0};
+ const [a,b,d,e]=await Promise.all([c('employees'),c('attendance',x=>x.eq('tgl',today())),c('leave_requests',x=>x.eq('status','Menunggu')),c('applicants',x=>x.in('tahap',['Melamar','Wawancara']))]);
+ const k=(n,l)=>`<div class="card"><div class="num">${n}</div><div class="lbl">${l}</div></div>`;
+ $('#main').innerHTML=`<div class="grid">${k(a,'Karyawan')}${k(b,'Hadir hari ini')}${k(d,'Cuti menunggu')}${k(e,'Pelamar diproses')}</div><div class="card lbl">Data tersimpan di database online (Supabase). Setiap perubahan langsung terlihat oleh pengguna lain.</div>`;
+}
+async function crud(k){
+ $('#main').innerHTML='<div class="card empty">Memuat...</div>';
+ const m=M[k],{data,error}=await sb.from(k).select('*').order(m.order||'id',{ascending:!!m.asc}).limit(500);
+ if(error)return $('#main').innerHTML=`<div class="card empty">Gagal memuat: ${esc(error.message)}</div>`;
+ ROWS=data;list(k);
+}
+const cell=(c,r)=>{const v=r[c.k];return c.t=='emp'?esc(en(v)):c.f=='rp'?rp(v):c.f=='yn'?(v?'Ya':'Tidak'):c.b?tg(v):esc(v)};
+function list(k){
+ const m=M[k],L=ROWS.filter(r=>JSON.stringify(Object.values(r)).toLowerCase().includes(q.toLowerCase()));
+ $('#main').innerHTML=`<div class="bar"><input placeholder="Cari..." value="${esc(q)}" oninput="q=this.value;list('${k}');const i=$('.bar input');i.focus();i.setSelectionRange(q.length,q.length)">${m.noAdd?'':`<button onclick="form('${k}')">Tambah</button>`}</div>
+ <div class="card">${L.length?`<table><thead><tr>${m.cols.map(c=>`<th>${c.l}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(r=>`<tr>${m.cols.map(c=>`<td data-l="${c.l}">${cell(c,r)}</td>`).join('')}<td class="a">${(m.acts||[]).map((a,i)=>a.w(r)?`<button class="sm ${a.c}" onclick="act('${k}',${r.id},${i})">${a.l}</button>`:'').join('')}<button class="sm o" onclick="form('${k}',${r.id})">Ubah</button>${m.noDel?'':`<button class="sm d" onclick="del('${k}',${r.id})">Hapus</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada data.</div>'}</div>`;
+}
+function form(k,id){
+ const m=M[k],r=ROWS.find(x=>x.id==id)||{};
+ const fs=m.cols.filter(c=>!(c.nf&&!id)&&!(c.nf));
+ if(fs.some(c=>c.t=='emp')&&!EMP.length)return alert('Tambahkan data karyawan terlebih dahulu.');
+ $('#modal').innerHTML=`<div class="box"><h3 style="margin-top:0">${id?'Ubah':'Tambah'} ${m.t}</h3>${fs.map(c=>{const v=r[c.k]??(c.def?today():'');const o=c.t=='emp'?EMP.map(e=>[e.id,e.nama]):c.o&&c.o.map(x=>Array.isArray(x)?x:[x,x]);
+  return `<label>${c.l}${c.req?' *':''}${o?`<select id="f_${c.k}">${o.map(x=>`<option value="${esc(x[0])}" ${String(x[0])==String(v)?'selected':''}>${esc(x[1])}</option>`).join('')}</select>`:`<input id="f_${c.k}" type="${c.t||'text'}" value="${esc(v)}">`}</label>`}).join('')}
+ <div class="row"><button class="o" onclick="$('#modal').hidden=true">Batal</button><button onclick="save('${k}',${id||'null'})">Simpan</button></div></div>`;
+ $('#modal').hidden=false;
+}
+async function save(k,id){
+ const m=M[k],v={};
+ for(const c of m.cols.filter(c=>!c.nf)){const x=$('#f_'+c.k).value.trim();if(c.req&&!x)return alert('Lengkapi: '+c.l);v[c.k]=x===''?null:(c.t=='number'||c.t=='emp'?Number(x):x)}
+ const {error}=id?await sb.from(k).update(v).eq('id',id):await sb.from(k).insert(v);
+ if(error)return alert('Gagal menyimpan: '+error.message);
+ $('#modal').hidden=true;if(k=='employees')await loadEmp();crud(k);
+}
+async function act(k,id,i){const {error}=await sb.from(k).update(M[k].acts[i].set).eq('id',id);if(error)return alert(error.message);crud(k)}
+async function del(k,id){if(!confirm('Hapus data ini?'))return;const {error}=await sb.from(k).delete().eq('id',id);if(error)return alert(error.message);if(k=='employees')await loadEmp();crud(k)}
+M.payroll={t:'Penggajian',roles:HR,custom:()=>pay()};M.journals={t:'Jurnal',roles:FN,custom:()=>jr()};M.ledger={t:'Buku Besar',roles:FN,custom:()=>gl()};M.finrep={t:'Lap. Keuangan',roles:FN,custom:()=>fin()};
+const NB={Aset:'D',Beban:'D',HPP:'D',Kewajiban:'K',Ekuitas:'K',Pendapatan:'K'};
+const sal=(a,o)=>{o=o||{d:0,k:0};return NB[a.tipe]=='D'?o.d-o.k:o.k-o.d};
+const B=()=>window.bln||(window.bln=today().slice(0,7));
+const PD=()=>window.pd||(window.pd={a:today().slice(0,4)+'-01-01',b:today()});
+const prev=d=>new Date(Date.parse(d)-864e5).toISOString().slice(0,10);
+const mdiff=(a,b)=>(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5)-+a.slice(5));
+const otPay=(e,j)=>Math.round(e.gaji/173*(Math.min(j,1)*1.5+Math.max(j-1,0)*2));
+const fail=m=>$('#main').innerHTML=`<div class="card empty">Gagal memuat: ${esc(m)}</div>`;
+const closeM=()=>{$('#modal').hidden=true};
+function calcP(e,D,m){
+ const a=D.A.find(x=>x.employee_id==e.id)||{},tj=+a.tunjangan||0,pl=+a.potongan_lain||0;
+ const lem=D.O.filter(o=>o.employee_id==e.id).reduce((s,o)=>s+otPay(e,+o.jam),0);
+ const kas=D.L.filter(l=>l.employee_id==e.id&&mdiff(l.mulai,m)>=0&&mdiff(l.mulai,m)<l.cicilan).reduce((s,l)=>s+Math.round(l.jumlah/l.cicilan),0);
+ const b=Math.round(e.gaji*.03);return{tj,pl,lem,kas,b,gross:+e.gaji+tj+lem,net:+e.gaji+tj+lem-b-kas-pl}}
+async function pay(){
+ const m=B();$('#main').innerHTML='<div class="card empty">Memuat...</div>';
+ const [y,mo]=m.split('-').map(Number),nx=new Date(Date.UTC(y,mo,1)).toISOString().slice(0,10);
+ const q=await Promise.all([sb.from('employees').select('*').order('nama'),sb.from('overtime').select('*').eq('status','Disetujui').gte('tgl',m+'-01').lt('tgl',nx),sb.from('loans').select('*').eq('status','Disetujui'),sb.from('payroll_adj').select('*').eq('bulan',m)]);
+ const er=q.find(x=>x.error);if(er)return fail(er.error.message);
+ const D={E:q[0].data,O:q[1].data,L:q[2].data,A:q[3].data};window._P={D,m};
+ const R=D.E.map(e=>({e,c:calcP(e,D,m)})),tot=R.reduce((s,x)=>s+x.c.net,0);
+ $('#main').innerHTML=`<div class="bar"><input type="month" value="${m}" onchange="bln=this.value;draw()" style="max-width:200px"><button class="g" onclick="jurnalGaji()">Jurnalkan gaji</button></div>
+ <div class="grid"><div class="card"><div class="num">${rp(tot)}</div><div class="lbl">Total gaji bersih bulan ini</div></div></div>
+ <div class="card">${R.length?`<table><thead><tr><th>Karyawan</th><th>Gaji pokok</th><th>Tunjangan</th><th>Lembur</th><th>BPJS 3%</th><th>Kasbon</th><th>Pot. lain</th><th>Gaji bersih</th><th></th></tr></thead><tbody>${R.map(({e,c})=>`<tr><td data-l="Karyawan">${esc(e.nama)}</td><td data-l="Gaji pokok">${rp(e.gaji)}</td><td data-l="Tunjangan">${rp(c.tj)}</td><td data-l="Lembur">${rp(c.lem)}</td><td data-l="BPJS 3%">${rp(c.b)}</td><td data-l="Kasbon">${rp(c.kas)}</td><td data-l="Pot. lain">${rp(c.pl)}</td><td data-l="Gaji bersih"><b>${rp(c.net)}</b></td><td class="a"><button class="sm o" onclick="setPay(${e.id})">Atur</button><button class="sm g" onclick="slip(${e.id})">Slip</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada karyawan.</div>'}</div>
+ <div class="lbl">Lembur dan kasbon yang disetujui masuk otomatis. BPJS 3% dan rumus lembur adalah angka contoh; sesuaikan dengan aturan perusahaan dan cek ke akuntan/konsultan pajak.</div>`;
+}
+function setPay(id){
+ const a=_P.D.A.find(x=>x.employee_id==id)||{};
+ $('#modal').innerHTML=`<div class="box"><h3 style="margin-top:0">Tunjangan & potongan</h3><label>Tunjangan (Rp)<input id="f_tj" type="number" value="${a.tunjangan||0}"></label><label>Potongan lain (Rp)<input id="f_pl" type="number" value="${a.potongan_lain||0}"></label><div class="row"><button class="o" onclick="closeM()">Batal</button><button onclick="savePay(${id})">Simpan</button></div></div>`;$('#modal').hidden=false}
+async function savePay(id){const {error}=await sb.from('payroll_adj').upsert({employee_id:id,bulan:_P.m,tunjangan:+$('#f_tj').value||0,potongan_lain:+$('#f_pl').value||0},{onConflict:'employee_id,bulan'});if(error)return alert(error.message);closeM();pay()}
+function slip(id){
+ const {D,m}=_P,e=D.E.find(x=>x.id==id),c=calcP(e,D,m),t=(a,v,b)=>`<tr><td>${a}</td><td style="text-align:right">${b?'<b>'+v+'</b>':v}</td></tr>`;
+ $('#modal').innerHTML=`<div class="box"><h3 style="margin:0">Slip Gaji · ${m}</h3><div class="lbl">PT Sentosa Abadi</div><p><b>${esc(e.nama)}</b><br><span class="lbl">${esc(e.nik)} · ${esc(e.jabatan)} · ${esc(e.dept)}</span></p><table style="display:table"><tbody style="display:table-row-group">${t('Gaji pokok',rp(e.gaji))}${t('Tunjangan',rp(c.tj))}${t('Lembur',rp(c.lem))}${t('Potongan BPJS (3%)','- '+rp(c.b))}${t('Cicilan kasbon','- '+rp(c.kas))}${t('Potongan lain','- '+rp(c.pl))}${t('Gaji bersih',rp(c.net),1)}</tbody></table><div class="row"><button class="o" onclick="closeM()">Tutup</button><button onclick="window.print()">Cetak</button></div></div>`;$('#modal').hidden=false}
+async function jurnalGaji(){
+ const {D,m}=_P,T={g:0,b:0,k:0,p:0,n:0};
+ D.E.forEach(e=>{const c=calcP(e,D,m);T.g+=c.gross;T.b+=c.b;T.k+=c.kas;T.p+=c.pl;T.n+=c.net});
+ if(T.g<=0)return alert('Belum ada gaji untuk dijurnal.');
+ const ref='GAJI-'+m,ex=await sb.from('journals').select('id').eq('ref',ref);
+ if(ex.data&&ex.data.length){if(!confirm('Jurnal gaji bulan ini sudah ada. Ganti dengan yang baru?'))return;await sb.from('journals').delete().eq('ref',ref)}
+ const [y,mo]=m.split('-').map(Number),tgl=m+'-'+String(new Date(y,mo,0).getDate()).padStart(2,'0');
+ const j=await sb.from('journals').insert({tgl,ket:'Gaji karyawan '+m,ref}).select().single();if(j.error)return alert(j.error.message);
+ const L=[['6101',T.g,0],['1102',0,T.n],['2102',0,T.b],['1104',0,T.k],['2103',0,T.p]].filter(x=>x[1]||x[2]).map(x=>({journal_id:j.data.id,akun:x[0],debit:x[1],kredit:x[2]}));
+ const l=await sb.from('journal_lines').insert(L);if(l.error){await sb.from('journals').delete().eq('id',j.data.id);return alert(l.error.message)}
+ alert('Jurnal gaji dibuat. Lihat di menu Jurnal.');
+}
+let ACCS=[];
+async function loadAcc(){
+ const [a,l]=await Promise.all([sb.from('accounts').select('*').order('kode'),sb.from('journal_lines').select('akun,debit,kredit,journals(id,tgl,ket)').limit(10000)]);
+ if(a.error||l.error)return null;ACCS=a.data;
+ return l.data.filter(x=>x.journals).map(x=>({akun:x.akun,d:+x.debit,k:+x.kredit,tgl:x.journals.tgl,ket:x.journals.ket,jid:x.journals.id}));
+}
+const aname=k=>k+' '+((ACCS.find(a=>a.kode==k)||{}).nama||'(akun dihapus)');
+const perBar=()=>{const P=PD();return `<div class="bar"><label class="lbl" style="flex:1">Dari<input type="date" value="${P.a}" onchange="pd.a=this.value;draw()"></label><label class="lbl" style="flex:1">Sampai<input type="date" value="${P.b}" onchange="pd.b=this.value;draw()"></label></div>`};
+async function jr(){
+ $('#main').innerHTML='<div class="card empty">Memuat...</div>';
+ const [j,a]=await Promise.all([sb.from('journals').select('*,journal_lines(*)').order('tgl',{ascending:false}).limit(200),sb.from('accounts').select('*').order('kode')]);
+ if(j.error||a.error)return fail((j.error||a.error).message);ACCS=a.data;
+ $('#main').innerHTML=`<div class="bar"><button onclick="addJr()">Jurnal baru</button></div>${j.data.length?j.data.map(x=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${x.tgl} · ${esc(x.ket)}</b><button class="sm d" onclick="delJr(${x.id})">Hapus</button></div><table style="display:table;margin-top:6px"><tbody style="display:table-row-group">${x.journal_lines.map(l=>`<tr style="display:table-row"><td style="display:table-cell;padding-left:${l.kredit>0?28:10}px">${esc(aname(l.akun))}</td><td style="display:table-cell;text-align:right">${l.debit>0?rp(l.debit):''}</td><td style="display:table-cell;text-align:right">${l.kredit>0?rp(l.kredit):''}</td></tr>`).join('')}</tbody></table></div>`).join(''):'<div class="card empty">Belum ada jurnal.</div>'}`;
+}
+async function delJr(id){if(!confirm('Hapus jurnal ini?'))return;const {error}=await sb.from('journals').delete().eq('id',id);if(error)return alert(error.message);jr()}
+function addJr(){window.jd={tgl:today(),ket:'',ln:[{akun:'',d:'',k:''},{akun:'',d:'',k:''}]};jrBox()}
+function jrBox(){
+ $('#modal').innerHTML=`<div class="box" style="max-width:560px"><h3 style="margin-top:0">Jurnal baru</h3><label>Tanggal<input type="date" value="${jd.tgl}" oninput="jd.tgl=this.value"></label><label>Keterangan *<input value="${esc(jd.ket)}" oninput="jd.ket=this.value"></label>
+ ${jd.ln.map((l,i)=>`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><select style="flex:2;min-width:150px" onchange="jd.ln[${i}].akun=this.value"><option value="">Pilih akun</option>${ACCS.map(a=>`<option value="${esc(a.kode)}" ${a.kode==l.akun?'selected':''}>${esc(a.kode+' '+a.nama)}</option>`).join('')}</select><input type="number" placeholder="Debit" style="flex:1;min-width:90px" value="${l.d}" oninput="jd.ln[${i}].d=this.value;jt()"><input type="number" placeholder="Kredit" style="flex:1;min-width:90px" value="${l.k}" oninput="jd.ln[${i}].k=this.value;jt()"></div>`).join('')}
+ <div class="row" style="justify-content:space-between;align-items:center"><button class="o" onclick="jd.ln.push({akun:'',d:'',k:''});jrBox()">+ Baris</button><span id="jt" class="lbl"></span></div><div class="row"><button class="o" onclick="closeM()">Batal</button><button onclick="saveJr()">Simpan</button></div></div>`;
+ $('#modal').hidden=false;jt();
+}
+function jt(){const D=jd.ln.reduce((s,l)=>s+(+l.d||0),0),K=jd.ln.reduce((s,l)=>s+(+l.k||0),0),ok=D==K&&D>0;$('#jt').innerHTML=`Debit ${rp(D)} · Kredit ${rp(K)} · <b style="color:var(${ok?'--ok':'--bad'})">${ok?'seimbang':'belum seimbang'}</b>`}
+async function saveJr(){
+ const ln=jd.ln.filter(l=>l.akun&&((+l.d||0)||(+l.k||0))).map(l=>({akun:l.akun,debit:+l.d||0,kredit:+l.k||0}));
+ const D=ln.reduce((s,l)=>s+l.debit,0),K=ln.reduce((s,l)=>s+l.kredit,0);
+ if(!jd.ket.trim())return alert('Isi keterangan jurnal.');if(ln.length<2)return alert('Jurnal minimal 2 baris.');if(D!=K||D<=0)return alert('Total debit harus sama dengan total kredit.');
+ const j=await sb.from('journals').insert({tgl:jd.tgl,ket:jd.ket.trim()}).select().single();if(j.error)return alert(j.error.message);
+ const l=await sb.from('journal_lines').insert(ln.map(x=>({...x,journal_id:j.data.id})));if(l.error){await sb.from('journals').delete().eq('id',j.data.id);return alert(l.error.message)}
+ closeM();jr();
+}
+async function gl(){
+ $('#main').innerHTML='<div class="card empty">Memuat...</div>';
+ const L=await loadAcc();if(!L)return fail('Tidak bisa membaca data akuntansi.');
+ const P=PD(),a=window.glA||(ACCS[0]||{}).kode,A=ACCS.find(x=>x.kode==a)||{tipe:'Aset'};
+ const pre=bal(L,null,prev(P.a));let run=sal(A,pre[a]);const rows=[];
+ L.filter(x=>x.akun==a&&x.tgl>=P.a&&x.tgl<=P.b).sort((x,y)=>x.tgl.localeCompare(y.tgl)).forEach(x=>{run+=NB[A.tipe]=='D'?x.d-x.k:x.k-x.d;rows.push(`<tr><td data-l="Tanggal">${x.tgl}</td><td data-l="Keterangan">${esc(x.ket)}</td><td data-l="Debit">${x.d?rp(x.d):''}</td><td data-l="Kredit">${x.k?rp(x.k):''}</td><td data-l="Saldo">${rp(run)}</td></tr>`)});
+ $('#main').innerHTML=`<div class="bar"><select onchange="glA=this.value;draw()">${ACCS.map(x=>`<option value="${esc(x.kode)}" ${x.kode==a?'selected':''}>${esc(x.kode+' '+x.nama)}</option>`).join('')}</select></div>${perBar()}<div class="card"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Debit</th><th>Kredit</th><th>Saldo</th></tr></thead><tbody><tr><td colspan="4"><i>Saldo awal</i></td><td>${rp(sal(A,pre[a]))}</td></tr>${rows.join('')||'<tr><td colspan="5" class="empty">Tidak ada transaksi pada periode ini.</td></tr>'}</tbody></table></div>`;
+}
+function bal(L,f,t){const m={};L.forEach(x=>{if((f&&x.tgl<f)||(t&&x.tgl>t))return;const o=m[x.akun]||(m[x.akun]={d:0,k:0});o.d+=x.d;o.k+=x.k});return m}
+async function fin(){
+ $('#main').innerHTML='<div class="card empty">Memuat...</div>';
+ const L=await loadAcc();if(!L)return fail('Tidak bisa membaca data akuntansi.');
+ const P=PD(),t=window.ft||'tb',per=bal(L,P.a,P.b),cum=bal(L,null,P.b);
+ const R=(l,v,b)=>`<tr><td>${l}</td><td style="text-align:right">${b?'<b>'+v+'</b>':v}</td></tr>`,H=l=>`<tr><td colspan="2" style="background:var(--bg)"><b>${l}</b></td></tr>`;
+ const sec=(tp,m)=>{const x=ACCS.filter(a=>a.tipe==tp&&sal(a,m[a.kode])!=0).map(a=>({a,v:sal(a,m[a.kode])}));return{L:x,tot:x.reduce((s,y)=>s+y.v,0)}};
+ const ln=x=>x.map(y=>R('&nbsp;&nbsp;'+esc(y.a.kode+' '+y.a.nama),rp(y.v))).join('');
+ const TB='<table style="display:table"><tbody style="display:table-row-group">',E='</tbody></table>';let body='';
+ if(t=='tb'){let D=0,K=0;const rows=ACCS.map(a=>{const o=cum[a.kode]||{d:0,k:0},n=o.d-o.k;if(!n)return '';n>0?D+=n:K-=n;return `<tr><td>${esc(a.kode+' '+a.nama)}</td><td style="text-align:right">${n>0?rp(n):''}</td><td style="text-align:right">${n<0?rp(-n):''}</td></tr>`}).join('');
+  body=`${TB}<tr><td><b>Akun s/d ${P.b}</b></td><td style="text-align:right"><b>Debit</b></td><td style="text-align:right"><b>Kredit</b></td></tr>${rows}<tr><td><b>Total</b></td><td style="text-align:right"><b>${rp(D)}</b></td><td style="text-align:right"><b>${rp(K)}</b></td></tr>${E}<p class="lbl">${D==K?'Seimbang.':'Tidak seimbang, periksa jurnal.'}</p>`}
+ if(t=='lr'){const p=sec('Pendapatan',per),h=sec('HPP',per),b=sec('Beban',per),g=p.tot-h.tot;
+  body=`${TB}${H('Laba Rugi '+P.a+' s/d '+P.b)}${H('Pendapatan')}${ln(p.L)}${R('Total pendapatan',rp(p.tot),1)}${H('Harga pokok penjualan')}${ln(h.L)}${R('Laba kotor',rp(g),1)}${H('Beban')}${ln(b.L)}${R('Total beban',rp(b.tot),1)}${R('Laba (rugi) bersih',rp(g-b.tot),1)}${E}`}
+ if(t=='nr'){const a=sec('Aset',cum),w=sec('Kewajiban',cum),e=sec('Ekuitas',cum),lb=sec('Pendapatan',cum).tot-sec('HPP',cum).tot-sec('Beban',cum).tot;
+  body=`${TB}${H('Neraca per '+P.b)}${H('Aset')}${ln(a.L)}${R('Total aset',rp(a.tot),1)}${H('Kewajiban')}${ln(w.L)}${R('Total kewajiban',rp(w.tot),1)}${H('Ekuitas')}${ln(e.L)}${R('&nbsp;&nbsp;Laba (rugi) berjalan',rp(lb))}${R('Total ekuitas',rp(e.tot+lb),1)}${R('Kewajiban + ekuitas',rp(w.tot+e.tot+lb),1)}${E}<p class="lbl">${a.tot==w.tot+e.tot+lb?'Neraca seimbang.':'Neraca tidak seimbang, periksa jurnal.'}</p>`}
+ if(t=='ak'){const ks=ACCS.filter(a=>a.kas).map(a=>a.kode),op=bal(L,null,prev(P.a)),g={},byJ={};
+  const awal=ks.reduce((s,k)=>s+sal(ACCS.find(a=>a.kode==k),op[k]),0);
+  L.filter(x=>x.tgl>=P.a&&x.tgl<=P.b).forEach(x=>(byJ[x.jid]=byJ[x.jid]||[]).push(x));
+  Object.values(byJ).forEach(ls=>{if(ls.some(l=>ks.includes(l.akun)))ls.filter(l=>!ks.includes(l.akun)).forEach(l=>g[l.akun]=(g[l.akun]||0)+l.k-l.d)});
+  const en=Object.entries(g).filter(x=>x[1]),inn=en.filter(x=>x[1]>0),out=en.filter(x=>x[1]<0),ti=inn.reduce((s,x)=>s+x[1],0),to=out.reduce((s,x)=>s-x[1],0);
+  body=`${TB}${H('Arus Kas '+P.a+' s/d '+P.b)}${R('Saldo kas awal',rp(awal),1)}${H('Kas masuk (dari akun lawan)')}${inn.map(x=>R('&nbsp;&nbsp;'+esc(aname(x[0])),rp(x[1]))).join('')}${R('Total kas masuk',rp(ti),1)}${H('Kas keluar')}${out.map(x=>R('&nbsp;&nbsp;'+esc(aname(x[0])),rp(-x[1]))).join('')}${R('Total kas keluar',rp(to),1)}${R('Kenaikan (penurunan) kas',rp(ti-to),1)}${R('Saldo kas akhir',rp(awal+ti-to),1)}${E}`}
+ $('#main').innerHTML=`${perBar()}<div class="bar" style="flex-wrap:wrap">${[['tb','Neraca Saldo'],['lr','Laba Rugi'],['nr','Neraca'],['ak','Arus Kas']].map(([k,l])=>`<button class="${k==t?'':'o'}" onclick="ft='${k}';draw()">${l}</button>`).join('')}</div><div class="card">${body}</div>`;
+}
+boot();
+</script></body></html>
